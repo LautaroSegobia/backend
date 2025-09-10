@@ -1,8 +1,1 @@
-import express from "express";
-import { createCart } from "../controllers/cartController.js";
-
-const router = express.Router();
-
-router.post("/", createCart);
-
-export default router;
+import express from 'express'; import { createOrder } from '../controllers/cartController.js'; const r = express.Router(); r.post('/', createOrder); export default r;
