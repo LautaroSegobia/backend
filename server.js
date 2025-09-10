@@ -1,5 +1,7 @@
-import express from "express";
 import dotenv from "dotenv";
+dotenv.config();
+
+import express from "express";
 import cors from "cors";
 import bodyParser from "body-parser";
 import connectDB from "./config/db.js";
@@ -7,22 +9,26 @@ import productRoutes from "./routes/productRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
 import mercadopago from "mercadopago";
 
-dotenv.config();
+// Conexión a Mongo
 connectDB();
 
 const app = express();
 app.use(cors());
 app.use(bodyParser.json());
 
-// Mercado Pago
+// Debug: ver si la variable llega
+console.log("🔑 Token MP:", process.env.MERCADO_PAGO_ACCESS_TOKEN ? "OK" : "NO");
+
+// Configuración Mercado Pago
 mercadopago.configure({
   access_token: process.env.MERCADO_PAGO_ACCESS_TOKEN,
 });
 
+// Endpoint de pago
 app.post("/api/pay", async (req, res) => {
   try {
     const preference = {
-      items: req.body.map(p => ({
+      items: req.body.map((p) => ({
         title: p.nombre,
         unit_price: p.precio,
         quantity: p.cantidad,
@@ -37,6 +43,7 @@ app.post("/api/pay", async (req, res) => {
     const response = await mercadopago.preferences.create(preference);
     res.json({ init_point: response.body.init_point });
   } catch (error) {
+    console.error("❌ Error MP:", error);
     res.status(500).json({ error: error.message });
   }
 });
