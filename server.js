@@ -7,6 +7,8 @@ import connectDB from "./config/db.js";
 import productsRouter from "./routes/products.js";
 import cartRouter from "./routes/cart.js";
 import errorHandler from "./middlewares/errorHandler.js";
+import path from "path";
+import { fileURLToPath } from "url";
 
 dotenv.config();
 const app = express();
@@ -23,12 +25,22 @@ if (!MONGODB_URI) {
 }
 connectDB(MONGODB_URI);
 
+// API routes
 app.use("/api/products", productsRouter);
 app.use("/api/cart", cartRouter);
-
 app.get("/api/health", (req, res) => res.json({ ok: true, ts: Date.now() }));
 
+// Middleware de errores
 app.use(errorHandler);
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+app.use(express.static(path.join(__dirname, "public")));
+
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
