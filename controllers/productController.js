@@ -1,6 +1,43 @@
-import Product from '../models/Product.js';
-export const getAll = async (req,res)=>{ const prods = await Product.find(); res.json(prods); };
-export const getById = async(req,res)=>{ const p = await Product.findById(req.params.id); if(!p) return res.status(404).json({msg:'No encontrado'}); res.json(p); };
-export const create = async(req,res)=>{ const p = new Product(req.body); await p.save(); res.status(201).json(p); };
-export const update = async(req,res)=>{ const p = await Product.findByIdAndUpdate(req.params.id, req.body, {new:true}); if(!p) return res.status(404).json({msg:'No encontrado'}); res.json(p); };
-export const remove = async(req,res)=>{ const p = await Product.findByIdAndDelete(req.params.id); if(!p) return res.status(404).json({msg:'No encontrado'}); res.json({msg:'Eliminado'}); };
+import Product from "../models/Product.js";
+
+export const getAllProducts = async (req, res, next) => {
+  try {
+    const productos = await Product.find().sort({ createdAt: -1 });
+    res.json(productos);
+  } catch (err) { next(err); }
+};
+
+export const getProductById = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const producto = await Product.findById(id);
+    if (!producto) return res.status(404).json({ msg: "Producto no encontrado" });
+    res.json(producto);
+  } catch (err) { next(err); }
+};
+
+export const createProduct = async (req, res, next) => {
+  try {
+    const nuevo = new Product(req.body);
+    const guardado = await nuevo.save();
+    res.status(201).json(guardado);
+  } catch (err) { next(err); }
+};
+
+export const updateProduct = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const actualizado = await Product.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
+    if (!actualizado) return res.status(404).json({ msg: "Producto no encontrado" });
+    res.json(actualizado);
+  } catch (err) { next(err); }
+};
+
+export const deleteProduct = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const eliminado = await Product.findByIdAndDelete(id);
+    if (!eliminado) return res.status(404).json({ msg: "Producto no encontrado" });
+    res.json({ msg: "Producto eliminado", id: eliminado._id });
+  } catch (err) { next(err); }
+};
